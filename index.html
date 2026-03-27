@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Питание PRO</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--tg-theme-bg-color, #ffffff);
+            color: var(--tg-theme-text-color, #000000);
+            padding: 16px;
+            padding-bottom: 80px;
+        }
+
+        /* Telegram темы */
+        :root {
+            --tg-bg: var(--tg-theme-bg-color, #ffffff);
+            --tg-text: var(--tg-theme-text-color, #000000);
+            --tg-hint: var(--tg-theme-hint-color, #999999);
+            --tg-link: var(--tg-theme-link-color, #2481cc);
+            --tg-button: var(--tg-theme-button-color, #2481cc);
+            --tg-button-text: var(--tg-theme-button-text-color, #ffffff);
+            --tg-secondary-bg: var(--tg-theme-secondary-bg-color, #f0f0f0);
+        }
+
+        /* Вкладки */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            background: var(--tg-secondary-bg);
+            padding: 8px;
+            border-radius: 16px;
+            position: sticky;
+            top: 0;
+            background: var(--tg-bg);
+            z-index: 100;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            color: var(--tg-hint);
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: var(--tg-button);
+            color: var(--tg-button-text);
+        }
+
+        /* Контент вкладок */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Карточки */
+        .card {
+            background: var(--tg-secondary-bg);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .day-card {
+            margin-bottom: 20px;
+        }
+
+        .day-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--tg-button);
+            border-left: 3px solid var(--tg-button);
+            padding-left: 12px;
+        }
+
+        .meal {
+            margin-bottom: 12px;
+        }
+
+        .meal-name {
+            font-weight: 600;
+            font-size: 15px;
+            margin-bottom: 4px;
+            color: var(--tg-text);
+        }
+
+        .meal-desc {
+            font-size: 14px;
+            color: var(--tg-hint);
+            line-height: 1.4;
+        }
+
+        /* Список продуктов */
+        .product-category {
+            margin-bottom: 20px;
+        }
+
+        .category-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            background: var(--tg-button);
+            color: var(--tg-button-text);
+            padding: 8px 12px;
+            border-radius: 12px;
+            display: inline-block;
+        }
+
+        .product-list {
+            list-style: none;
+        }
+
+        .product-item {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--tg-hint);
+            opacity: 0.6;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .product-item.checked {
+            opacity: 1;
+            text-decoration: line-through;
+            color: var(--tg-hint);
+        }
+
+        /* Рекомендации */
+        .tip {
+            background: var(--tg-secondary-bg);
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border-left: 4px solid var(--tg-button);
+        }
+
+        .tip-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        /* Кнопка */
+        .tg-button {
+            background: var(--tg-button);
+            color: var(--tg-button-text);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 500;
+            width: 100%;
+            cursor: pointer;
+            margin-top: 16px;
+        }
+
+        h2 {
+            font-size: 22px;
+            margin-bottom: 20px;
+        }
+
+        .water-tracker {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .water-btn {
+            background: var(--tg-button);
+            color: var(--tg-button-text);
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 22px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .water-count {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .small-text {
+            font-size: 12px;
+            color: var(--tg-hint);
+        }
+
+        .user-info {
+            text-align: center;
+            padding: 16px;
+            background: var(--tg-secondary-bg);
+            border-radius: 16px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="menu">🍽️ Меню</button>
+        <button class="tab-btn" data-tab="products">🛒 Продукты</button>
+        <button class="tab-btn" data-tab="tips">💡 Рекомендации</button>
+        <button class="tab-btn" data-tab="profile">👤 Обо мне</button>
+    </div>
+
+    <!-- Вкладка Меню -->
+    <div id="menu" class="tab-content active">
+        <div class="user-info" id="userGreeting"></div>
+        <div id="weeklyMenu"></div>
+    </div>
+
+    <!-- Вкладка Продукты -->
+    <div id="products" class="tab-content">
+        <h2>📋 Список покупок</h2>
+        <div id="shoppingList"></div>
+        <button class="tg-button" id="clearChecklist">✅ Сбросить отметки</button>
+    </div>
+
+    <!-- Вкладка Рекомендации -->
+    <div id="tips" class="tab-content">
+        <h2>💧 Питьевой режим</h2>
+        <div class="card">
+            <div class="water-tracker">
+                <button class="water-btn" id="waterMinus">-</button>
+                <span class="water-count" id="waterCount">0</span>
+                <span>стаканов</span>
+                <button class="water-btn" id="waterPlus">+</button>
+            </div>
+            <div class="small-text">Цель: 8 стаканов в день</div>
+        </div>
+
+        <h2>✨ Советы нутрициолога</h2>
+        <div id="tipsList"></div>
+        
+        <h2>📝 Чек-лист здорового дня</h2>
+        <div class="card" id="dailyChecklist"></div>
+    </div>
+
+    <!-- Вкладка Обо мне -->
+    <div id="profile" class="tab-content">
+        <div class="card">
+            <h3>👩‍⚕️ Анна Иванова</h3>
+            <p>Дипломированный нутрициолог, стаж 7 лет</p>
+            <p>📍 Помогаю наладить питание без строгих диет</p>
+            <hr style="margin: 16px 0; opacity: 0.3;">
+            <p>📞 Связь: @anna_nutri</p>
+            <p>📧 anna@nutrition.pro</p>
+            <button class="tg-button" id="contactBtn">📱 Связаться</button>
+        </div>
+    </div>
+
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script>
+        // Инициализация Telegram WebApp
+        const tg = window.Telegram.WebApp;
+        tg.expand(); // Разворачиваем на весь экран
+        tg.enableClosingConfirmation(); // Подтверждение закрытия
+
+        // Данные меню на неделю
+        const weeklyMenuData = {
+            "Понедельник": {
+                "Завтрак": "Овсянка на кокосовом молоке + ягоды + орехи",
+                "Обед": "Куриная грудка на пару + киноа + овощной салат",
+                "Ужин": "Запеченная рыба + цветная капуста + авокадо",
+                "Перекус": "Яблоко + миндаль (10 шт)"
+            },
+            "Вторник": {
+                "Завтрак": "Омлет с овощами + цельнозерновой хлеб",
+                "Обед": "Чечевичный суп + салат из свеклы",
+                "Ужин": "Индейка с гречкой + тушеные овощи",
+                "Перекус": "Творог с медом и ягодами"
+            },
+            "Среда": {
+                "Завтрак": "Смузи (шпинат, банан, протеин, миндальное молоко)",
+                "Обед": "Тунец с бурым рисом + огурцы",
+                "Ужин": "Запеченные овощи + тофу",
+                "Перекус": "Груша + грецкие орехи"
+            },
+            "Четверг": {
+                "Завтрак": "Чиа-пудинг с манго и кокосовой стружкой",
+                "Обед": "Салат с креветками + руккола + авокадо",
+                "Ужин": "Куриные котлеты на пару + картофель запеченный",
+                "Перекус": "Кефир + ягоды"
+            },
+            "Пятница": {
+                "Завтрак": "Гречневые блины с лососем",
+                "Обед": "Борщ на овощном бульоне + сметана",
+                "Ужин": "Стейк из лосося + спаржа",
+                "Перекус": "Яблочные чипсы + кешью"
+            },
+            "Суббота": {
+                "Завтрак": "Сырники из рикотты с ягодным соусом",
+                "Обед": "Паста из цельнозерновой муки с морепродуктами",
+                "Ужин": "Запеченная курица + овощи гриль",
+                "Перекус": "Фруктовый салат"
+            },
+            "Воскресенье": {
+                "Завтрак": "Яйца пашот + авокадо + хлебцы",
+                "Обед": "Тыквенный суп + семечки",
+                "Ужин": "Говядина с овощами в горшочке",
+                "Перекус": "Натуральный йогурт + мед"
+            }
+        };
+
+        // Список продуктов
+        const productsData = [
+            { name: "Овсяные хлопья", category: "Крупы", checked: false },
+            { name: "Киноа", category: "Крупы", checked: false },
+            { name: "Гречка", category: "Крупы", checked: false },
+            { name: "Цельнозерновой хлеб", category: "Хлеб", checked: false },
+            { name: "Куриная грудка", category: "Мясо/Рыба", checked: false },
+            { name: "Индейка", category: "Мясо/Рыба", checked: false },
+            { name: "Лосось", category: "Мясо/Рыба", checked: false },
+            { name: "Тунец", category: "Мясо/Рыба", checked: false },
+            { name: "Яйца", category: "Молочное", checked: false },
+            { name: "Творог", category: "Молочное", checked: false },
+            { name: "Кефир", category: "Молочное", checked: false },
+            { name: "Авокадо", category: "Овощи/Фрукты", checked: false },
+            { name: "Шпинат", category: "Овощи/Фрукты", checked: false },
+            { name: "Бананы", category: "Овощи/Фрукты", checked: false },
+            { name: "Яблоки", category: "Овощи/Фрукты", checked: false },
+            { name: "Ягоды (замороженные)", category: "Овощи/Фрукты", checked: false },
+            { name: "Миндаль", category: "Орехи/Семена", checked: false },
+            { name: "Грецкие орехи", category: "Орехи/Семена", checked: false },
+            { name: "Семена чиа", category: "Орехи/Семена", checked: false },
+            { name: "Оливковое масло", category: "Масла/Соусы", checked: false },
+            { name: "Мед", category: "Масла/Соусы", checked: false }
+        ];
+
+        // Рекомендации
+        const tipsData = [
+            "💧 Пейте воду за 20 минут до еды — это улучшает пищеварение",
+            "🥗 Добавляйте в каждый прием пищи источник белка и клетчатки",
+            "🍽️ Жуйте медленно — чувство сытости приходит через 20 минут",
+            "🌙 Последний прием пищи за 3-4 часа до сна",
+            "🧘‍♀️ Практикуйте осознанное питание без телефона и ТВ"
+        ];
+
+        // Чек-лист
+        const checklistData = [
+            "✅ Выпила первый стакан воды после пробуждения",
+            "🥗 Съела порцию овощей/фруктов",
+            "💪 Сделала зарядку или прогулку 30 минут",
+            "🧘‍♀️ Посвятила 10 минут себе (медитация/дыхание)",
+            "😴 Легла спать до 23:00"
+        ];
+
+        // Загрузка сохраненных данных
+        let waterGlasses = localStorage.getItem('waterGlasses') ? parseInt(localStorage.getItem('waterGlasses')) : 0;
+        let products = JSON.parse(localStorage.getItem('products')) || productsData;
+        let checklist = JSON.parse(localStorage.getItem('checklist')) || checklistData.map(item => ({ text: item, checked: false }));
+
+        // Функция отображения меню
+        function renderMenu() {
+            const container = document.getElementById('weeklyMenu');
+            container.innerHTML = '';
+            for (const [day, meals] of Object.entries(weeklyMenuData)) {
+                const dayCard = document.createElement('div');
+                dayCard.className = 'day-card';
+                dayCard.innerHTML = `<div class="day-title">${day}</div>`;
+                for (const [mealName, mealDesc] of Object.entries(meals)) {
+                    dayCard.innerHTML += `
+                        <div class="meal">
+                            <div class="meal-name">${mealName}</div>
+                            <div class="meal-desc">${mealDesc}</div>
+                        </div>
+                    `;
+                }
+                container.appendChild(dayCard);
+            }
+        }
+
+        // Отображение списка продуктов
+        function renderProducts() {
+            const container = document.getElementById('shoppingList');
+            const categories = {};
+            products.forEach(product => {
+                if (!categories[product.category]) categories[product.category] = [];
+                categories[product.category].push(product);
+            });
+
+            container.innerHTML = '';
+            for (const [category, items] of Object.entries(categories)) {
+                const catDiv = document.createElement('div');
+                catDiv.className = 'product-category';
+                catDiv.innerHTML = `<div class="category-title">${category}</div><ul class="product-list"></ul>`;
+                const list = catDiv.querySelector('.product-list');
+                items.forEach((item, idx) => {
+                    const li = document.createElement('li');
+                    li.className = `product-item ${item.checked ? 'checked' : ''}`;
+                    li.innerHTML = `
+                        <span>${item.name}</span>
+                        <input type="checkbox" ${item.checked ? 'checked' : ''} data-name="${item.name}">
+                    `;
+                    list.appendChild(li);
+                });
+                container.appendChild(catDiv);
+            }
+
+            // Добавляем обработчики чекбоксов
+            document.querySelectorAll('#shoppingList input[type="checkbox"]').forEach(cb => {
+                cb.addEventListener('change', (e) => {
+                    const productName = cb.getAttribute('data-name');
+                    const product = products.find(p => p.name === productName);
+                    if (product) {
+                        product.checked = cb.checked;
+                        localStorage.setItem('products', JSON.stringify(products));
+                        renderProducts(); // Обновляем для изменения стиля
+                    }
+                });
+            });
+        }
+
+        // Отображение рекомендаций
+        function renderTips() {
+            const container = document.getElementById('tipsList');
+            container.innerHTML = tipsData.map(tip => `<div class="tip">${tip}</div>`).join('');
+        }
+
+        // Отображение чек-листа
+        function renderChecklist() {
+            const container = document.getElementById('dailyChecklist');
+            container.innerHTML = '';
+            checklist.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.style.marginBottom = '12px';
+                div.innerHTML = `
+                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                        <input type="checkbox" ${item.checked ? 'checked' : ''} data-idx="${idx}">
+                        <span style="${item.checked ? 'text-decoration: line-through; opacity: 0.6;' : ''}">${item.text}</span>
+                    </label>
+                `;
+                container.appendChild(div);
+            });
+
+            document.querySelectorAll('#dailyChecklist input[type="checkbox"]').forEach(cb => {
+                cb.addEventListener('change', (e) => {
+                    const idx = parseInt(cb.getAttribute('data-idx'));
+                    checklist[idx].checked = cb.checked;
+                    localStorage.setItem('checklist', JSON.stringify(checklist));
+                    renderChecklist();
+                });
+            });
+        }
+
+        // Обновление счетчика воды
+        function updateWaterDisplay() {
+            document.getElementById('waterCount').innerText = waterGlasses;
+            localStorage.setItem('waterGlasses', waterGlasses);
+            if (tg.HapticFeedback) {
+                tg.HapticFeedback.impactOccurred('light');
+            }
+        }
+
+        // Приветствие пользователя
+        function setUserGreeting() {
+            const user = tg.initDataUnsafe?.user;
+            if (user) {
+                document.getElementById('userGreeting').innerHTML = `
+                    👋 Привет, ${user.first_name}${user.last_name ? ' ' + user.last_name : ''}!
+                    <div class="small-text">Готовы к здоровой неделе?</div>
+                `;
+            } else {
+                document.getElementById('userGreeting').innerHTML = `
+                    👋 Добро пожаловать!
+                    <div class="small-text">Ваш персональный план питания</div>
+                `;
+            }
+        }
+
+        // Инициализация
+        function init() {
+            renderMenu();
+            renderProducts();
+            renderTips();
+            renderChecklist();
+            updateWaterDisplay();
+            setUserGreeting();
+
+            // Вкладки
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const tabId = btn.getAttribute('data-tab');
+                    document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+                    document.getElementById(tabId).classList.add('active');
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                });
+            });
+
+            // Вода
+            document.getElementById('waterPlus').addEventListener('click', () => {
+                if (waterGlasses < 20) waterGlasses++;
+                updateWaterDisplay();
+            });
+            document.getElementById('waterMinus').addEventListener('click', () => {
+                if (waterGlasses > 0) waterGlasses--;
+                updateWaterDisplay();
+            });
+
+            // Сброс чек-листа продуктов
+            document.getElementById('clearChecklist').addEventListener('click', () => {
+                products.forEach(p => p.checked = false);
+                localStorage.setItem('products', JSON.stringify(products));
+                renderProducts();
+                if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+            });
+
+            // Кнопка связи
+            document.getElementById('contactBtn').addEventListener('click', () => {
+                tg.showAlert('Свяжитесь с нутрициологом: @anna_nutri');
+            });
+
+            // Главная кнопка Telegram (опционально)
+            tg.MainButton.setText('📅 На сегодня');
+            tg.MainButton.onClick(() => {
+                tg.showPopup({
+                    title: 'План на сегодня',
+                    message: 'Посмотрите меню на сегодня и список продуктов!',
+                    buttons: [{ type: 'ok' }]
+                });
+            });
+            tg.MainButton.show();
+        }
+
+        init();
+    </script>
+</body>
+</html>
